@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block title %}Financial Reports{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h4 class="fw-bold m-0"><i class="fa-solid fa-file-invoice-dollar me-2 text-primary"></i>Financial Reports</h4>
+            <p class="text-secondary m-0"><small>Generate financial statements and download transaction histories.</small></p>
+        </div>
+    </div>
+
+    <!-- Reports Filter Panel -->
+    <div class="glass-card mb-4">
+        <h6 class="fw-bold mb-3"><i class="fa-solid fa-sliders me-2 text-primary"></i>Select Report Period</h6>
+        
+        <!-- Navigation Pills for Report Type -->
+        <ul class="nav nav-pills gap-2 mb-4 bg-light-subtle p-2 rounded-3" style="width: fit-content;" id="reportTypePills">
+            <li class="nav-item">
+                <a class="nav-link {% if report_type == 'daily' %}active{% endif %} fw-semibold py-2 px-3 border-0 rounded-3" href="?type=daily">Daily</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if report_type == 'weekly' %}active{% endif %} fw-semibold py-2 px-3 border-0 rounded-3" href="?type=weekly">Weekly</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if report_type == 'monthly' %}active{% endif %} fw-semibold py-2 px-3 border-0 rounded-3" href="?type=monthly">Monthly</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if report_type == 'yearly' %}active{% endif %} fw-semibold py-2 px-3 border-0 rounded-3" href="?type=yearly">Yearly</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if report_type == 'custom' %}active{% endif %} fw-semibold py-2 px-3 border-0 rounded-3" href="?type=custom">Custom Range</a>
+            </li>
+        </ul>
+        
+        <!-- Form Fields depending on selected type -->
+        <form method="GET" action="" class="row g-3">
+            <input type="hidden" name="type" value="{{ report_type }}">
+            
+            {% if report_type == 'daily' %}
+            <div class="col-md-4">
+                <label for="date" class="form-label"><small>Target Date</small></label>
+                <input type="date" name="date" id="date" class="form-control form-glass" value="{{ date_param or start_date }}">
+            </div>
+            
+            {% elif report_type == 'weekly' %}
+            <div class="col-md-4">
+                <label for="date" class="form-label"><small>Select Any Day in Target Week</small></label>
+                <input type="date" name="date" id="date" class="form-control form-glass" value="{{ date_param or start_date }}">
+            </div>
+            
+            {% elif report_type == 'monthly' %}
+            <div class="col-md-4 col-6">
+                <label for="month" class="form-label"><small>Month</small></label>
+                <select name="month" id="month" class="form-select form-glass">
+                    {% for m_num, m_name in months %}
+                        <option value="{{ m_num }}" {% if month_param == m_num|string or (not month_param and start_date.split('-')[1]|int == m_num) %}selected{% endif %}>{{ m_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 col-6">
+                <label for="year" class="form-label"><small>Year</small></label>
+                <select name="year" id="year" class="form-select form-glass">
+                    {% for y in years %}
+                        <option value="{{ y }}" {% if year_param == y|string or (not year_param and start_date.split('-')[0]|int == y) %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            {% elif report_type == 'yearly' %}
+            <div class="col-md-4">
+                <label for="year" class="form-label"><small>Target Year</small></label>
+                <select name="year" id="year" class="form-select form-glass">
+                    {% for y in years %}
+                        <option value="{{ y }}" {% if year_param == y|string or (not year_param and start_date.split('-')[0]|int == y) %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            {% elif report_type == 'custom' %}
+            <div class="col-md-4 col-6">
+                <label for="start_date" class="form-label"><small>Start Date</small></label>
+                <input type="date" name="start_date" id="start_date" class="form-control form-glass" value="{{ start_date }}">
+            </div>
+            <div class="col-md-4 col-6">
+                <label for="end_date" class="form-label"><small>End Date</small></label>
+                <input type="date" name="end_date" id="end_date" class="form-control form-glass" value="{{ end_date }}">
+            </div>
+            {% endif %}
+            
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100 py-2 shadow-sm fw-semibold">
+                    <i class="fa-solid fa-arrows-spin me-1"></i>Generate Statement
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Active Statement Title & Exports -->
+    <div class="glass-card mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <h5 class="fw-bold m-0 text-dark-emphasis">{{ report_title }}</h5>
+        
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('reports.export_csv', type=report_type, start_date=start_date, end_date=end_date) }}" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1.5 py-2 px-3 rounded-3">
+                <i class="fa-solid fa-file-csv text-success fs-6"></i><span>CSV</span>
+            </a>
+            <a href="{{ url_for('reports.export_excel', type=report_type, start_date=start_date, end_date=end_date) }}" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1.5 py-2 px-3 rounded-3">
+                <i class="fa-solid fa-file-excel text-success fs-6"></i><span>Excel</span>
+            </a>
+            <a href="{{ url_for('reports.export_pdf', type=report_type, start_date=start_date, end_date=end_date) }}" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1.5 py-2 px-3 rounded-3">
+                <i class="fa-solid fa-file-pdf text-danger fs-6"></i><span>PDF</span>
+            </a>
+            <a href="{{ url_for('reports.print_report', type=report_type, start_date=start_date, end_date=end_date) }}" target="_blank" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1.5 py-2 px-3 rounded-3">
+                <i class="fa-solid fa-print text-primary fs-6"></i><span>Print</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Financial Performance Cards -->
+    <div class="row g-4 mb-4">
+        <!-- Period Income -->
+        <div class="col-md-4">
+            <div class="glass-card d-flex justify-content-between align-items-center py-3">
+                <div>
+                    <div class="widget-title">Period Income</div>
+                    <div class="widget-value text-success">₹{{ "{:,.2f}".format(total_income) }}</div>
+                    <small class="text-secondary">Transactions count: {{ incomes|length }}</small>
+                </div>
+                <div class="widget-icon-container bg-success-light" style="width: 44px; height: 44px;">
+                    <i class="fa-solid fa-circle-arrow-up"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Period Expenses -->
+        <div class="col-md-4">
+            <div class="glass-card d-flex justify-content-between align-items-center py-3">
+                <div>
+                    <div class="widget-title">Period Expenses</div>
+                    <div class="widget-value text-danger">₹{{ "{:,.2f}".format(total_expense) }}</div>
+                    <small class="text-secondary">Transactions count: {{ expenses|length }}</small>
+                </div>
+                <div class="widget-icon-container bg-danger-light" style="width: 44px; height: 44px;">
+                    <i class="fa-solid fa-circle-arrow-down"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Period Net Savings -->
+        <div class="col-md-4">
+            <div class="glass-card d-flex justify-content-between align-items-center py-3">
+                <div>
+                    <div class="widget-title">Net Balance / Savings</div>
+                    <div class="widget-value {% if balance >= 0 %}text-primary{% else %}text-danger{% endif %}">
+                        ₹{{ "{:,.2f}".format(balance) }}
+                    </div>
+                    <small class="text-secondary">Savings Rate: {% if total_income > 0 %}{{ ((balance / total_income) * 100)|round(1) }}%{% else %}0%{% endif %}</small>
+                </div>
+                <div class="widget-icon-container bg-primary-light" style="width: 44px; height: 44px;">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Expense Breakdown & Transactions Tables -->
+    <div class="row g-4">
+        <!-- Left: Category Breakdown -->
+        <div class="col-lg-4">
+            <div class="glass-card h-100">
+                <h6 class="fw-bold mb-4"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Category Breakdown</h6>
+                <div class="table-responsive">
+                    <table class="table custom-table m-0" style="border-spacing: 0 6px;">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Spent</th>
+                                <th class="text-end">%</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat_name, details in cat_breakdown.items() %}
+                            <tr>
+                                <td class="fw-medium">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="d-inline-block rounded-circle" style="width: 8px; height: 8px; background-color: {{ details.color }};"></span>
+                                        <small>{{ cat_name }}</small>
+                                    </div>
+                                </td>
+                                <td><small class="fw-bold text-dark-emphasis">₹{{ "{:,.2f}".format(details.amount) }}</small></td>
+                                <td class="text-end text-secondary"><small>{{ details.percentage }}%</small></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-secondary py-4"><small>No expense categories recorded.</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right: Transactions Log list -->
+        <div class="col-lg-8">
+            <div class="glass-card h-100">
+                <h6 class="fw-bold mb-4"><i class="fa-solid fa-list-check me-2 text-primary"></i>Transactions in Period</h6>
+                
+                <div class="table-responsive">
+                    <table class="table custom-table m-0" style="border-spacing: 0 6px;">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Category/Source</th>
+                                <th>Amount</th>
+                                <th class="text-end">Receipt</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set all_tx = [] %}
+                            {% for inc in incomes %}
+                                {% set _ = all_tx.append({'date': inc.date, 'type': 'income', 'label': inc.source, 'amount': inc.amount, 'color': '#10ac84'}) %}
+                            {% endfor %}
+                            {% for exp in expenses %}
+                                {% set _ = all_tx.append({'date': exp.date, 'type': 'expense', 'label': exp.category.name if exp.category else 'Other', 'amount': exp.amount, 'color': exp.category.color if exp.category else '#95a5a6', 'receipt': exp.receipt_image}) %}
+                            {% endfor %}
+                            
+                            <!-- Sort combined array descending -->
+                            {% for tx in all_tx|sort(attribute='date', reverse=True) %}
+                            <tr>
+                                <td><small>{{ tx.date.strftime('%d %b %Y') }}</small></td>
+                                <td>
+                                    {% if tx.type == 'income' %}
+                                        <span class="badge bg-success-subtle text-success badge-pill" style="font-size: 10px; padding: 3px 8px;">Income</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger badge-pill" style="font-size: 10px; padding: 3px 8px;">Expense</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1.5 fw-medium">
+                                        <span class="d-inline-block rounded-circle" style="width: 8px; height: 8px; background-color: {{ tx.color }};"></span>
+                                        <small class="text-dark-emphasis">{{ tx.label }}</small>
+                                    </div>
+                                </td>
+                                <td class="fw-bold {% if tx.type == 'income' %}text-success{% else %}text-danger{% endif %}"><small>₹{{ "{:,.2f}".format(tx.amount) }}</small></td>
+                                <td class="text-end">
+                                    {% if tx.receipt %}
+                                        <a href="{{ url_for('static', filename='uploads/' + tx.receipt) }}" target="_blank" class="btn btn-sm btn-light border py-0 px-2 rounded-2" title="View attachment">
+                                            <i class="fa-solid fa-receipt text-primary" style="font-size: 11px;"></i>
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted"><small>-</small></span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-secondary py-5">No transaction records found for this period.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

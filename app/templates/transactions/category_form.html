@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="glass-card">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <a href="{{ url_for('transactions.list_categories') }}" class="btn btn-sm btn-outline-secondary rounded-circle" title="Back">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                    <h5 class="fw-bold m-0">{{ legend }}</h5>
+                </div>
+                
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Category Name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label">{{ form.name.label.text }}</label>
+                        {{ form.name(class="form-control form-glass" + (" is-invalid" if form.name.errors else ""), placeholder="Category Name") }}
+                        {% for error in form.name.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Category Type -->
+                    <div class="mb-3">
+                        <label for="type" class="form-label">{{ form.type.label.text }}</label>
+                        {{ form.type(class="form-select form-glass" + (" is-invalid" if form.type.errors else "")) }}
+                        {% for error in form.type.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Color Picker -->
+                    <div class="mb-4">
+                        <label for="color" class="form-label">{{ form.color.label.text }}</label>
+                        <div class="d-flex align-items-center gap-2">
+                            {{ form.color(class="form-control form-glass form-control-color", type="color", id="color", style="width: 60px; height: 44px; padding: 4px; border-radius: 10px;") }}
+                            <small class="text-secondary">Update the color of this category.</small>
+                        </div>
+                        {% for error in form.color.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 py-2 shadow-sm fw-semibold">
+                            <i class="fa-solid fa-circle-check me-1"></i>Save Changes
+                        </button>
+                        <a href="{{ url_for('transactions.list_categories') }}" class="btn btn-outline-secondary px-4 py-2">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

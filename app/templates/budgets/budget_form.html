@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="glass-card">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <a href="{{ url_for('budgets.list_budgets') }}" class="btn btn-sm btn-outline-secondary rounded-circle" title="Back">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                    <h5 class="fw-bold m-0">{{ legend }}</h5>
+                </div>
+                
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Budget Target (Overall or Category) -->
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">{{ form.category_id.label.text }}</label>
+                        {{ form.category_id(class="form-select form-glass" + (" is-invalid" if form.category_id.errors else "")) }}
+                        {% for error in form.category_id.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        <small class="text-secondary"><small>Select "Overall Monthly Budget" to apply a general limit, or pick a specific category.</small></small>
+                    </div>
+                    
+                    <!-- Amount Limit -->
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">{{ form.amount.label.text }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text form-glass" style="border-right: none; border-top-right-radius: 0; border-bottom-right-radius: 0;">₹</span>
+                            {{ form.amount(class="form-control form-glass" + (" is-invalid" if form.amount.errors else ""), placeholder="0.00", style="border-top-left-radius: 0; border-bottom-left-radius: 0;") }}
+                            {% for error in form.amount.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Month selection -->
+                        <div class="col-6 mb-4">
+                            <label for="month" class="form-label">{{ form.month.label.text }}</label>
+                            {{ form.month(class="form-select form-glass" + (" is-invalid" if form.month.errors else "")) }}
+                            {% for error in form.month.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Year selection -->
+                        <div class="col-6 mb-4">
+                            <label for="year" class="form-label">{{ form.year.label.text }}</label>
+                            {{ form.year(class="form-select form-glass" + (" is-invalid" if form.year.errors else "")) }}
+                            {% for error in form.year.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning text-dark fw-semibold px-4 py-2 shadow-sm">
+                            <i class="fa-solid fa-circle-check me-1"></i>Save Budget
+                        </button>
+                        <a href="{{ url_for('budgets.list_budgets') }}" class="btn btn-outline-secondary px-4 py-2">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

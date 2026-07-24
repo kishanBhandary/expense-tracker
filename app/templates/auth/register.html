@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block auth_content %}
+<div class="auth-wrapper" style="min-height: 110vh; padding: 50px 20px;">
+    <div class="auth-card glass-card" style="max-width: 600px;">
+        <div class="auth-logo">
+            <i class="fa-solid fa-wallet text-primary"></i>
+            <span class="fw-extrabold text-primary">ExpenseTracker</span>
+        </div>
+        
+        <h3 class="fw-bold mb-1 text-center">Create Your Account</h3>
+        <p class="text-secondary text-center mb-4">Start managing your personal finances with ease.</p>
+
+        <form method="POST" action="" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <!-- First Name -->
+                <div class="col-md-6 mb-3">
+                    <label for="first_name" class="form-label">{{ form.first_name.label.text }}</label>
+                    {{ form.first_name(class="form-control form-glass" + (" is-invalid" if form.first_name.errors else ""), placeholder="First name") }}
+                    {% for error in form.first_name.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Last Name -->
+                <div class="col-md-6 mb-3">
+                    <label for="last_name" class="form-label">{{ form.last_name.label.text }}</label>
+                    {{ form.last_name(class="form-control form-glass" + (" is-invalid" if form.last_name.errors else ""), placeholder="Last name") }}
+                    {% for error in form.last_name.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <!-- Username -->
+                <div class="col-md-6 mb-3">
+                    <label for="username" class="form-label">{{ form.username.label.text }}</label>
+                    {{ form.username(class="form-control form-glass" + (" is-invalid" if form.username.errors else ""), placeholder="Username") }}
+                    {% for error in form.username.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Mobile Number -->
+                <div class="col-md-6 mb-3">
+                    <label for="mobile" class="form-label">{{ form.mobile.label.text }}</label>
+                    {{ form.mobile(class="form-control form-glass" + (" is-invalid" if form.mobile.errors else ""), placeholder="Mobile number") }}
+                    {% for error in form.mobile.errors %}
+                        <div class="invalid-feedback">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Email -->
+            <div class="mb-3">
+                <label for="email" class="form-label">{{ form.email.label.text }}</label>
+                {{ form.email(class="form-control form-glass" + (" is-invalid" if form.email.errors else ""), placeholder="Email address") }}
+                {% for error in form.email.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            
+            <div class="row">
+                <!-- Password -->
+                <div class="col-md-6 mb-3">
+                    <label for="password" class="form-label">{{ form.password.label.text }}</label>
+                    <div class="input-group">
+                        {{ form.password(class="form-control form-glass" + (" is-invalid" if form.password.errors else ""), id="password", placeholder="Password") }}
+                        <button class="btn btn-outline-secondary toggle-password" type="button" data-target="password" style="border-top-right-radius: 10px; border-bottom-right-radius: 10px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    {% for error in form.password.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                    
+                    <!-- Password Strength Indicator -->
+                    <div class="pw-strength-container">
+                        <div class="pw-strength-bar">
+                            <div class="pw-strength-progress"></div>
+                        </div>
+                        <div class="pw-strength-text text-muted"></div>
+                    </div>
+                </div>
+                
+                <!-- Confirm Password -->
+                <div class="col-md-6 mb-3">
+                    <label for="confirm_password" class="form-label">{{ form.confirm_password.label.text }}</label>
+                    <div class="input-group">
+                        {{ form.confirm_password(class="form-control form-glass" + (" is-invalid" if form.confirm_password.errors else ""), id="confirm_password", placeholder="Confirm password") }}
+                        <button class="btn btn-outline-secondary toggle-password" type="button" data-target="confirm_password" style="border-top-right-radius: 10px; border-bottom-right-radius: 10px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                    {% for error in form.confirm_password.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Profile Picture (Optional) -->
+            <div class="mb-3">
+                <label for="profile_pic" class="form-label">{{ form.profile_pic.label.text }}</label>
+                {{ form.profile_pic(class="form-control form-glass" + (" is-invalid" if form.profile_pic.errors else "")) }}
+                {% for error in form.profile_pic.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            
+            <!-- Accept Terms & Conditions -->
+            <div class="form-check mb-4">
+                {{ form.accept_terms(class="form-check-input" + (" is-invalid" if form.accept_terms.errors else ""), id="accept_terms") }}
+                <label class="form-check-label text-secondary" for="accept_terms">
+                    {{ form.accept_terms.label.text }} <a href="#" class="text-decoration-none text-primary fw-medium">Terms & Conditions</a>
+                </label>
+                {% for error in form.accept_terms.errors %}
+                    <div class="invalid-feedback">{{ error }}</div>
+                {% endfor %}
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="btn btn-primary w-100 py-2.5 rounded-3 fw-semibold shadow-sm mb-3">
+                <i class="fa-solid fa-user-plus me-2"></i>Sign Up
+            </button>
+            
+            <p class="text-center text-secondary m-0"><small>Already have an account? <a href="{{ url_for('auth.login') }}" class="text-decoration-none text-primary fw-bold">Login</a></small></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

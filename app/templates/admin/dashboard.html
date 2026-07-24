@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="mb-4">
+        <h4 class="fw-bold m-0"><i class="fa-solid fa-user-shield me-2 text-primary"></i>System Administration Dashboard</h4>
+        <p class="text-secondary m-0"><small>Monitor user accounts, system metrics, and audit activities.</small></p>
+    </div>
+
+    <!-- Administrative Statistics -->
+    <div class="row g-4 mb-4">
+        <!-- Registered Users -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card h-100 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="widget-title">Registered Users</div>
+                    <div class="widget-value text-primary">{{ total_users }}</div>
+                    <small class="text-secondary">System-wide Accounts</small>
+                </div>
+                <div class="widget-icon-container bg-primary-light">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Recorded Income -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card h-100 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="widget-title">Global Income logged</div>
+                    <div class="widget-value text-success">₹{{ "{:,.2f}".format(total_income) }}</div>
+                    <small class="text-secondary">Aggregated Incomes</small>
+                </div>
+                <div class="widget-icon-container bg-success-light">
+                    <i class="fa-solid fa-circle-arrow-up"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Global Recorded Expenses -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card h-100 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="widget-title">Global Expenses Logged</div>
+                    <div class="widget-value text-danger">₹{{ "{:,.2f}".format(total_expense) }}</div>
+                    <small class="text-secondary">Aggregated Expenses</small>
+                </div>
+                <div class="widget-icon-container bg-danger-light">
+                    <i class="fa-solid fa-circle-arrow-down"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Budgets -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card h-100 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="widget-title">Active Budgets</div>
+                    <div class="widget-value text-warning">{{ total_budgets }}</div>
+                    <small class="text-secondary">Spending Guardrails</small>
+                </div>
+                <div class="widget-icon-container bg-warning-light">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- User Directory Listing (Left 8 cols) -->
+        <div class="col-xl-8">
+            <div class="glass-card h-100">
+                <h5 class="fw-bold mb-4"><i class="fa-solid fa-address-book me-2 text-primary"></i>User Account Directory</h5>
+                
+                <div class="table-responsive">
+                    <table class="table custom-table m-0" style="border-spacing: 0 6px;">
+                        <thead>
+                            <tr>
+                                <th>User Info</th>
+                                <th>Contact & Joined</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th class="text-end">Administrative Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2.5">
+                                        <img src="{{ url_for('static', filename='uploads/' + u.profile_pic) }}" alt="Profile" class="rounded-circle border" style="width: 38px; height: 38px; object-fit: cover;">
+                                        <div>
+                                            <div class="fw-bold text-dark-emphasis small">{{ u.full_name }}</div>
+                                            <div class="text-secondary" style="font-size: 11px;">@{{ u.username }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="small fw-semibold text-dark-emphasis">{{ u.email }}</div>
+                                    <div class="text-secondary" style="font-size: 11px;">Joined: {{ u.created_at.strftime('%d %b %Y') }}</div>
+                                </td>
+                                <td>
+                                    {% if u.is_admin %}
+                                        <span class="badge bg-primary-subtle text-primary badge-pill" style="font-size: 10px; padding: 4px 8px;">Admin</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary badge-pill" style="font-size: 10px; padding: 4px 8px;">User</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if u.is_active %}
+                                        <span class="badge bg-success-subtle text-success badge-pill" style="font-size: 10px; padding: 4px 8px;">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger badge-pill" style="font-size: 10px; padding: 4px 8px;">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-flex justify-content-end gap-1.5">
+                                        <!-- Toggle Status -->
+                                        <form method="POST" action="{{ url_for('admin.toggle_user_active', id=u.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}" title="{% if u.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                                <i class="fa-solid {% if u.is_active %}fa-user-slash{% else %}fa-user-check{% endif %}"></i>
+                                            </button>
+                                        </form>
+                                        
+                                        <!-- Toggle Admin -->
+                                        <form method="POST" action="{{ url_for('admin.toggle_user_admin', id=u.id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-info" title="Toggle Admin Role">
+                                                <i class="fa-solid fa-shield-halved"></i>
+                                            </button>
+                                        </form>
+                                        
+                                        <!-- Delete Account -->
+                                        <form method="POST" action="{{ url_for('admin.delete_user', id=u.id) }}" onsubmit="return confirm('Are you absolutely sure you want to permanently delete user account \'{{ u.username }}\' and all associated transactional data? This action is irreversible.');" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete User">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Logins (Right 4 cols) -->
+        <div class="col-xl-4">
+            <div class="glass-card h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold m-0"><i class="fa-solid fa-shield-halved me-2 text-primary"></i>Recent Audits</h5>
+                    <a href="{{ url_for('admin.login_history') }}" class="btn btn-sm btn-outline-primary py-1 px-2.5 rounded-pill"><small>View All</small></a>
+                </div>
+                
+                <div class="flex-grow-1 overflow-y-auto" style="max-height: 480px;">
+                    <ul class="list-unstyled m-0 d-flex flex-column gap-3">
+                        {% for l in logins %}
+                        <li class="border-bottom pb-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong class="text-dark-emphasis small">@{{ l.username }}</strong>
+                                    <span class="text-secondary" style="font-size: 11px;">(IP: <code>{{ l.ip_address }}</code>)</span>
+                                </div>
+                                {% if l.status == 'Success' %}
+                                    <span class="badge bg-success-subtle text-success" style="font-size: 9px; padding: 2px 6px;">Success</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger" style="font-size: 9px; padding: 2px 6px;">Failed</span>
+                                {% endif %}
+                            </div>
+                            <div class="text-secondary mt-1" style="font-size: 10px;">
+                                <i class="fa-solid fa-clock me-1"></i>{{ l.login_time.strftime('%Y-%m-%d %H:%M:%S') }}
+                            </div>
+                            <div class="text-secondary text-truncate" style="font-size: 9px;" title="{{ l.user_agent }}">
+                                <i class="fa-solid fa-mobile-screen-button me-1"></i>{{ l.user_agent }}
+                            </div>
+                        </li>
+                        {% else %}
+                        <li class="text-center py-4 text-secondary"><small>No system login records registered.</small></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Expense Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Expense Header & Add Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h4 class="fw-bold m-0"><i class="fa-solid fa-money-bill-transfer me-2 text-danger"></i>Expense Management</h4>
+            <p class="text-secondary m-0"><small>Track and search all your outgoing expense transactions.</small></p>
+        </div>
+        <a href="{{ url_for('transactions.add_expense') }}" class="btn btn-danger d-flex align-items-center gap-2 rounded-pill shadow-sm">
+            <i class="fa-solid fa-plus-circle"></i>Add New Expense
+        </a>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="glass-card mb-4">
+        <h6 class="fw-bold mb-3"><i class="fa-solid fa-filter me-2 text-primary"></i>Filters & Search</h6>
+        <form method="GET" action="{{ url_for('transactions.list_expense') }}" class="row g-3">
+            <!-- Search field -->
+            <div class="col-lg-3 col-md-6">
+                <label for="search" class="form-label"><small>Search (Description / Amount)</small></label>
+                <input type="text" name="search" id="search" class="form-control form-glass" placeholder="Search keyword..." value="{{ search_query }}">
+            </div>
+            <!-- Category Filter -->
+            <div class="col-lg-3 col-md-6">
+                <label for="category_id" class="form-label"><small>Filter by Category</small></label>
+                <select name="category_id" id="category_id" class="form-select form-glass">
+                    <option value="">-- All Categories --</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if selected_category|string == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Start Date -->
+            <div class="col-lg-2 col-md-3 col-6">
+                <label for="start_date" class="form-label"><small>Start Date</small></label>
+                <input type="date" name="start_date" id="start_date" class="form-control form-glass" value="{{ start_date }}">
+            </div>
+            <!-- End Date -->
+            <div class="col-lg-2 col-md-3 col-6">
+                <label for="end_date" class="form-label"><small>End Date</small></label>
+                <input type="date" name="end_date" id="end_date" class="form-control form-glass" value="{{ end_date }}">
+            </div>
+            <!-- Filter Actions Buttons -->
+            <div class="col-lg-2 col-md-12 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary w-100 shadow-sm py-2">
+                    <i class="fa-solid fa-magnifying-glass me-1"></i>Filter
+                </button>
+                <a href="{{ url_for('transactions.list_expense') }}" class="btn btn-outline-secondary py-2" title="Reset Filters">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Summary Box -->
+    <div class="row mb-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="glass-card d-flex justify-content-between align-items-center py-3">
+                <div>
+                    <div class="widget-title">Filtered Expense Total</div>
+                    <div class="widget-value text-danger">₹{{ "{:,.2f}".format(total_expense) }}</div>
+                    <small class="text-secondary">Entries Found: {{ expenses|length }}</small>
+                </div>
+                <div class="widget-icon-container bg-danger-light" style="width: 44px; height: 44px;">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expense History Table -->
+    <div class="glass-card">
+        <h6 class="fw-bold mb-4"><i class="fa-solid fa-table-list me-2 text-primary"></i>Expense Record Log</h6>
+        <div class="table-responsive">
+            <table class="table custom-table m-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Receipt</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exp in expenses %}
+                    <tr>
+                        <td>{{ exp.date.strftime('%d %b %Y') }}</td>
+                        <td class="fw-medium text-danger-emphasis">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: {{ exp.category.color if exp.category else '#95a5a6' }};"></span>
+                                {{ exp.category.name if exp.category else 'Other' }}
+                            </div>
+                        </td>
+                        <td class="text-secondary"><small>{{ exp.description }}</small></td>
+                        <td class="fw-bold text-danger">₹{{ "{:,.2f}".format(exp.amount) }}</td>
+                        <td>
+                            {% if exp.receipt_image %}
+                                <a href="{{ url_for('static', filename='uploads/' + exp.receipt_image) }}" target="_blank" class="btn btn-sm btn-light border d-inline-flex align-items-center gap-1 py-1 px-2 rounded-2" title="View Attachment">
+                                    <i class="fa-solid fa-receipt text-primary"></i><small class="fw-medium text-secondary">Receipt</small>
+                                </a>
+                            {% else %}
+                                <span class="text-muted"><small>None</small></span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{{ url_for('transactions.edit_expense', id=exp.id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="fa-solid fa-edit"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('transactions.delete_expense', id=exp.id) }}" onsubmit="return confirm('Are you sure you want to delete this expense entry?');" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-4">No expense records found matching your filters. Click "Add New Expense" to log one!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

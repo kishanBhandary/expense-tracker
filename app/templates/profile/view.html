@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}User Profile{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-4">
+        <!-- Profile Left Info Card -->
+        <div class="col-lg-4">
+            <div class="glass-card text-center h-100 py-5">
+                <div class="position-relative d-inline-block mb-3">
+                    <img src="{{ url_for('static', filename='uploads/' + current_user.profile_pic) }}" alt="Profile Photo" class="rounded-circle border border-4 border-primary shadow-sm" style="width: 140px; height: 140px; object-fit: cover;">
+                </div>
+                <h4 class="fw-bold m-0">{{ current_user.full_name }}</h4>
+                <p class="text-secondary mb-3">@{{ current_user.username }}</p>
+                <div class="badge bg-primary-subtle text-primary badge-pill mb-4 px-3 py-2">
+                    {% if current_user.is_admin %}
+                        <i class="fa-solid fa-user-shield me-1"></i>System Administrator
+                    {% else %}
+                        <i class="fa-solid fa-user me-1"></i>Standard User
+                    {% endif %}
+                </div>
+                
+                <div class="text-start border-top pt-4 px-3">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="widget-icon-container bg-primary-light" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-envelope"></i></div>
+                        <div>
+                            <div class="text-secondary"><small>Email Address</small></div>
+                            <div class="fw-semibold text-break"><small>{{ current_user.email }}</small></div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="widget-icon-container bg-success-light" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-phone"></i></div>
+                        <div>
+                            <div class="text-secondary"><small>Mobile Number</small></div>
+                            <div class="fw-semibold"><small>{{ current_user.mobile }}</small></div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="widget-icon-container bg-warning-light" style="width: 38px; height: 38px; font-size: 15px;"><i class="fa-solid fa-calendar-days"></i></div>
+                        <div>
+                            <div class="text-secondary"><small>Joined Date</small></div>
+                            <div class="fw-semibold"><small>{{ current_user.created_at.strftime('%d %b %Y') }}</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Settings Tabs Card -->
+        <div class="col-lg-8">
+            <div class="glass-card h-100 p-0 overflow-hidden">
+                <!-- Nav Tabs Header -->
+                <ul class="nav nav-tabs border-bottom p-3 pb-0 bg-light-subtle gap-2" id="profileTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-semibold border-0 rounded-3 py-2.5 px-3" id="details-tab" data-bs-toggle="tab" data-bs-target="#details" type="button" role="tab" aria-controls="details" aria-selected="true">
+                            <i class="fa-solid fa-user-edit me-2 text-primary"></i>Profile Details
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold border-0 rounded-3 py-2.5 px-3" id="password-tab" data-bs-toggle="tab" data-bs-target="#password" type="button" role="tab" aria-controls="password" aria-selected="false">
+                            <i class="fa-solid fa-lock me-2 text-primary"></i>Change Password
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold border-0 rounded-3 py-2.5 px-3" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false">
+                            <i class="fa-solid fa-shield-halved me-2 text-primary"></i>Login History
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold border-0 rounded-3 py-2.5 px-3 text-danger" id="danger-tab" data-bs-toggle="tab" data-bs-target="#danger" type="button" role="tab" aria-controls="danger" aria-selected="false">
+                            <i class="fa-solid fa-trash me-2"></i>Delete Account
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tabs Body -->
+                <div class="tab-content p-4" id="profileTabsContent">
+                    <!-- Tab 1: Edit Profile Details -->
+                    <div class="tab-pane fade show active" id="details" role="tabpanel" aria-labelledby="details-tab">
+                        <h5 class="fw-bold mb-4">Edit Profile Information</h5>
+                        <form method="POST" action="" enctype="multipart/form-data">
+                            {{ profile_form.hidden_tag() }}
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="first_name" class="form-label">{{ profile_form.first_name.label.text }}</label>
+                                    {{ profile_form.first_name(class="form-control form-glass" + (" is-invalid" if profile_form.first_name.errors else "")) }}
+                                    {% for error in profile_form.first_name.errors %}
+                                        <div class="invalid-feedback">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="last_name" class="form-label">{{ profile_form.last_name.label.text }}</label>
+                                    {{ profile_form.last_name(class="form-control form-glass" + (" is-invalid" if profile_form.last_name.errors else "")) }}
+                                    {% for error in profile_form.last_name.errors %}
+                                        <div class="invalid-feedback">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="username" class="form-label">{{ profile_form.username.label.text }}</label>
+                                    {{ profile_form.username(class="form-control form-glass" + (" is-invalid" if profile_form.username.errors else "")) }}
+                                    {% for error in profile_form.username.errors %}
+                                        <div class="invalid-feedback">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="mobile" class="form-label">{{ profile_form.mobile.label.text }}</label>
+                                    {{ profile_form.mobile(class="form-control form-glass" + (" is-invalid" if profile_form.mobile.errors else "")) }}
+                                    {% for error in profile_form.mobile.errors %}
+                                        <div class="invalid-feedback">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">{{ profile_form.email.label.text }}</label>
+                                {{ profile_form.email(class="form-control form-glass" + (" is-invalid" if profile_form.email.errors else "")) }}
+                                {% for error in profile_form.email.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="profile_pic" class="form-label">{{ profile_form.profile_pic.label.text }}</label>
+                                {{ profile_form.profile_pic(class="form-control form-glass" + (" is-invalid" if profile_form.profile_pic.errors else "")) }}
+                                {% for error in profile_form.profile_pic.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            
+                            <button type="submit" name="submit" class="btn btn-primary px-4 shadow-sm">
+                                <i class="fa-solid fa-save me-2"></i>Save Changes
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tab 2: Change Password -->
+                    <div class="tab-pane fade" id="password" role="tabpanel" aria-labelledby="password-tab">
+                        <h5 class="fw-bold mb-4">Change Account Password</h5>
+                        <form method="POST" action="">
+                            {{ password_form.hidden_tag() }}
+                            
+                            <div class="mb-3">
+                                <label for="old_password" class="form-label">{{ password_form.old_password.label.text }}</label>
+                                <div class="input-group">
+                                    {{ password_form.old_password(class="form-control form-glass" + (" is-invalid" if password_form.old_password.errors else ""), id="old_password") }}
+                                    <button class="btn btn-outline-secondary toggle-password" type="button" data-target="old_password" style="background: var(--bg-primary); border: 1px solid var(--border-color); border-top-right-radius:10px; border-bottom-right-radius:10px;">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                </div>
+                                {% for error in password_form.old_password.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="new_password" class="form-label">{{ password_form.new_password.label.text }}</label>
+                                    <div class="input-group">
+                                        {{ password_form.new_password(class="form-control form-glass" + (" is-invalid" if password_form.new_password.errors else ""), id="new_password") }}
+                                        <button class="btn btn-outline-secondary toggle-password" type="button" data-target="new_password" style="background: var(--bg-primary); border: 1px solid var(--border-color); border-top-right-radius:10px; border-bottom-right-radius:10px;">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    {% for error in password_form.new_password.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                    
+                                    <!-- Password Strength Indicator -->
+                                    <div class="pw-strength-container">
+                                        <div class="pw-strength-bar">
+                                            <div class="pw-strength-progress"></div>
+                                        </div>
+                                        <div class="pw-strength-text text-muted"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="confirm_password_change" class="form-label">{{ password_form.confirm_password.label.text }}</label>
+                                    <div class="input-group">
+                                        {{ password_form.confirm_password(class="form-control form-glass" + (" is-invalid" if password_form.confirm_password.errors else ""), id="confirm_password_change") }}
+                                        <button class="btn btn-outline-secondary toggle-password" type="button" data-target="confirm_password_change" style="background: var(--bg-primary); border: 1px solid var(--border-color); border-top-right-radius:10px; border-bottom-right-radius:10px;">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    {% for error in password_form.confirm_password.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <button type="submit" name="submit" class="btn btn-primary px-4 shadow-sm mt-3">
+                                <i class="fa-solid fa-key me-2"></i>Change Password
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tab 3: Login History Audit -->
+                    <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
+                        <h5 class="fw-bold mb-4">Security Auditing & Login History</h5>
+                        <div class="table-responsive">
+                            <table class="table custom-table m-0">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>IP Address</th>
+                                        <th>Status</th>
+                                        <th>User Agent</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for entry in history %}
+                                    <tr>
+                                        <td>{{ entry.login_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                        <td><code>{{ entry.ip_address }}</code></td>
+                                        <td>
+                                            {% if entry.status == 'Success' %}
+                                                <span class="badge badge-pill bg-success-subtle text-success">Success</span>
+                                            {% elif entry.status == 'Failed' %}
+                                                <span class="badge badge-pill bg-danger-subtle text-danger">Failed</span>
+                                            {% else %}
+                                                <span class="badge badge-pill bg-warning-subtle text-warning">Locked Out</span>
+                                            {% endif %}
+                                        </td>
+                                        <td><span class="text-secondary"><small>{{ entry.user_agent[:40] }}{% if entry.user_agent and entry.user_agent|length > 40 %}...{% endif %}</small></span></td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-secondary py-4">No login history recorded.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: Delete Account -->
+                    <div class="tab-pane fade" id="danger" role="tabpanel" aria-labelledby="danger-tab">
+                        <h5 class="fw-bold text-danger mb-3">Permanently Delete Account</h5>
+                        <div class="alert alert-danger border-0 p-3 mb-4 rounded-3">
+                            <h6 class="fw-bold m-0 mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>Warning: Critical Action</h6>
+                            <p class="m-0"><small>Deleting your account is permanent. All your transaction records (incomes, expenses, receipts, categories, budgets, and logs) will be deleted immediately and cannot be recovered.</small></p>
+                        </div>
+                        
+                        <p class="text-secondary mb-4">To confirm deletion, please click the button below. You will be prompted with a final confirmation dialog.</p>
+                        
+                        <form method="POST" action="{{ url_for('auth.delete_account') }}" onsubmit="return confirm('Are you absolutely sure you want to permanently delete your account? This action is irreversible.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger px-4 shadow-sm">
+                                <i class="fa-solid fa-trash me-2"></i>Delete My Account
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

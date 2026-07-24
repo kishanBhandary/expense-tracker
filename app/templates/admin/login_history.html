@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="glass-card">
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary rounded-circle" title="Back">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <h5 class="fw-bold m-0"><i class="fa-solid fa-shield-halved me-2 text-primary"></i>Global Login Security Audit Ledger</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table custom-table m-0">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>User</th>
+                        <th>IP Address</th>
+                        <th>Login Status</th>
+                        <th>User Agent (Client Browser Info)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in history %}
+                    <tr>
+                        <td>{{ entry.login_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td class="fw-semibold text-dark-emphasis">@{{ entry.username }}</td>
+                        <td><code>{{ entry.ip_address }}</code></td>
+                        <td>
+                            {% if entry.status == 'Success' %}
+                                <span class="badge badge-pill bg-success-subtle text-success">Success</span>
+                            {% elif entry.status == 'Failed' %}
+                                <span class="badge badge-pill bg-danger-subtle text-danger">Failed</span>
+                            {% else %}
+                                <span class="badge badge-pill bg-warning-subtle text-warning">Locked Out</span>
+                            {% endif %}
+                        </td>
+                        <td style="max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ entry.user_agent }}">
+                            <small class="text-secondary">{{ entry.user_agent }}</small>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">No login security records present in database.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

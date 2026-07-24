@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="glass-card">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <a href="{{ url_for('transactions.list_expense') }}" class="btn btn-sm btn-outline-secondary rounded-circle" title="Back">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                    <h5 class="fw-bold m-0">{{ legend }}</h5>
+                </div>
+                
+                <form method="POST" action="" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Amount -->
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">{{ form.amount.label.text }}</label>
+                        <div class="input-group">
+                            <span class="input-group-text form-glass" style="border-right: none; border-top-right-radius: 0; border-bottom-right-radius: 0;">₹</span>
+                            {{ form.amount(class="form-control form-glass" + (" is-invalid" if form.amount.errors else ""), placeholder="0.00", style="border-top-left-radius: 0; border-bottom-left-radius: 0;") }}
+                            {% for error in form.amount.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Category Select -->
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">{{ form.category_id.label.text }}</label>
+                        {{ form.category_id(class="form-select form-glass" + (" is-invalid" if form.category_id.errors else "")) }}
+                        {% for error in form.category_id.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        <small class="text-secondary"><a href="{{ url_for('transactions.list_categories') }}" class="text-decoration-none text-primary"><i class="fa-solid fa-plus-circle me-1"></i>Manage Categories</a></small>
+                    </div>
+                    
+                    <!-- Date -->
+                    <div class="mb-3">
+                        <label for="date" class="form-label">{{ form.date.label.text }}</label>
+                        {{ form.date(class="form-control form-glass" + (" is-invalid" if form.date.errors else "")) }}
+                        {% for error in form.date.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Receipt File Upload -->
+                    <div class="mb-3">
+                        <label for="receipt_image" class="form-label">{{ form.receipt_image.label.text }}</label>
+                        {{ form.receipt_image(class="form-control form-glass" + (" is-invalid" if form.receipt_image.errors else "")) }}
+                        {% for error in form.receipt_image.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        
+                        <!-- If editing and has receipt, show thumbnail preview -->
+                        {% if expense and expense.receipt_image %}
+                            <div class="mt-2">
+                                <span class="text-secondary d-block"><small>Current Receipt Attached:</small></span>
+                                <a href="{{ url_for('static', filename='uploads/' + expense.receipt_image) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename='uploads/' + expense.receipt_image) }}" alt="Receipt" class="img-thumbnail mt-1" style="max-height: 120px; object-fit: contain;">
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <label for="description" class="form-label">{{ form.description.label.text }}</label>
+                        {{ form.description(class="form-control form-glass" + (" is-invalid" if form.description.errors else ""), rows=3, placeholder="Add details or comments here...") }}
+                        {% for error in form.description.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger px-4 py-2 shadow-sm fw-semibold">
+                            <i class="fa-solid fa-circle-check me-1"></i>Save Record
+                        </button>
+                        <a href="{{ url_for('transactions.list_expense') }}" class="btn btn-outline-secondary px-4 py-2">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
